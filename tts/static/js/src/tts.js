@@ -59,11 +59,16 @@ function TTSXBlock(runtime, element) {
         $iconMute.toggle(audio.muted);
     });
 
-    // Autoplay on page load
-    audio.play().then(function() {
-        $iconPlay.hide();
-        $iconPause.show();
-    }).catch(function() {
-        // Browser blocked autoplay — user must click play manually
-    });
+    // Autoplay on page load (only in LMS, not in Studio)
+    var isStudio = window.location.pathname.indexOf('/container/') !== -1
+                || $(element).closest('.studio-xblock-wrapper').length > 0
+                || $(element).closest('.modal-window').length > 0;
+    if (!isStudio) {
+        audio.play().then(function() {
+            $iconPlay.hide();
+            $iconPause.show();
+        }).catch(function() {
+            // Browser blocked autoplay — user must click play manually
+        });
+    }
 }

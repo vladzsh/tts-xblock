@@ -98,4 +98,9 @@ function TTSStudio(runtime, element) {
             }
         });
     });
+
+    // Cancel button
+    $('.tts-studio-cancel', element).on('click', function() {
+        runtime.notify('cancel', {});
+    });
 }

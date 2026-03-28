@@ -238,7 +238,7 @@
 .tts-studio-field textarea.tts-text-input {
     font-family: inherit;
     font-size: 14px;
-    min-height: 160px;
+    min-height: 300px;
 }
 
 .tts-studio-editor .tts-generate-btn {
@@ -327,5 +327,19 @@
 
 .tts-studio-editor .tts-studio-save:hover {
     background-color: #22543d;
+}
+
+.tts-studio-editor .tts-studio-cancel {
+    padding: 10px 20px;
+    background: none;
+    color: #4a5568;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.tts-studio-editor .tts-studio-cancel:hover {
+    color: #1a202c;
 }
 
