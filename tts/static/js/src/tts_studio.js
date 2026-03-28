@@ -13,63 +13,68 @@ function TTSStudio(runtime, element) {
     var tinyMceEditor = null;
 
     var $htmlTextarea = $('#tts-html-content', element);
-    var baseAssetUrl = $(element).closest('.tts-studio-editor').data('base-asset-url') || '';
-    // Image modal: check availability lazily at click time
-    function getImageModal() {
-        var $modal = $('.modal-img-upload');
-        return $modal.length ? $modal : null;
+    var $editor = $(element).closest('.tts-studio-editor');
+    var baseAssetUrl = $editor.data('base-asset-url') || '';
+    var courseKey = $editor.data('course-key') || '';
+
+    // Upload image to Studio's content store, return asset URL
+    function uploadImageToStudio(file, callback) {
+        var formData = new FormData();
+        formData.append('file', file);
+
+        $.ajax({
+            type: 'POST',
+            url: '/assets/' + courseKey + '/',
+            data: formData,
+            processData: false,
+            contentType: false,
+            headers: {
+                'X-CSRFToken': $.cookie('csrftoken')
+            },
+            success: function(response) {
+                // Response contains the asset URL
+                var assetUrl = response.asset && response.asset.url;
+                if (!assetUrl && response.url) {
+                    assetUrl = response.url;
+                }
+                if (assetUrl) {
+                    callback(assetUrl);
+                }
+            },
+            error: function() {
+                alert('Image upload failed. Please try again.');
+            }
+        });
     }
 
-    // Rewrite /static/ links to base asset URL and vice versa
-    function rewriteStaticLinks(content, fromPrefix, toPrefix) {
-        if (!content || !fromPrefix || !toPrefix) return content;
-        return content.replace(new RegExp(fromPrefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), toPrefix);
-    }
+    // TinyMCE file picker: opens native file dialog, uploads to Studio
+    function filePicker(callback, value, meta) {
+        if (meta.filetype !== 'image') return;
 
-    var _imageModalBound = false;
+        var input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
 
-    // Image modal: handle submitted image from Studio picker
-    function onImageSubmit(event) {
-        if (!event.detail || !tinyMceEditor) return;
-        var data = event.detail;
-        if (data.src) {
-            data.src = rewriteStaticLinks(data.src, '/static/', baseAssetUrl);
-        }
-        tinyMceEditor.insertContent(tinyMceEditor.dom.createHTML('img', data));
-        $('body').removeClass('modal-open');
-    }
+        input.addEventListener('change', function() {
+            var file = input.files[0];
+            if (!file) return;
 
-    // Image modal: open Studio image picker
-    function openImageModal() {
-        var $modal = getImageModal();
-        if (!$modal || !tinyMceEditor) {
-            // Fallback: open default TinyMCE image dialog
-            tinyMceEditor.execCommand('mceImage');
-            return;
-        }
+            if (courseKey) {
+                // Upload to Studio content store
+                uploadImageToStudio(file, function(url) {
+                    callback(url, { alt: file.name });
+                });
+            } else {
+                // Fallback: convert to data URL (for workbench/no course context)
+                var reader = new FileReader();
+                reader.onload = function() {
+                    callback(reader.result, { alt: file.name });
+                };
+                reader.readAsDataURL(file);
+            }
+        });
 
-        // Bind submitForm listener once
-        if (!_imageModalBound) {
-            $modal[0].addEventListener('submitForm', onImageSubmit);
-            _imageModalBound = true;
-        }
-
-        var img = $(tinyMceEditor.selection.getNode());
-        var attrs = { baseAssetUrl: baseAssetUrl };
-
-        if (img && img.is('img')) {
-            attrs.src = rewriteStaticLinks(img.attr('src'), baseAssetUrl, '/static/');
-            attrs.alt = img.attr('alt');
-            attrs.width = parseInt(img.attr('width'), 10) || img[0].naturalWidth;
-            attrs.height = parseInt(img.attr('height'), 10) || img[0].naturalHeight;
-            attrs.style = img.attr('style');
-        }
-
-        $('body').addClass('modal-open');
-        $modal[0].dispatchEvent(new CustomEvent('openModal', {
-            bubbles: true,
-            detail: attrs
-        }));
+        input.click();
     }
 
     // Initialize TinyMCE
@@ -88,7 +93,7 @@ function TTSStudio(runtime, element) {
             plugins: "lists link image code",
             toolbar: "formatselect | bold italic underline | " +
                 "alignleft aligncenter alignright | " +
-                "bullist numlist outdent indent | link unlink insertImage | code",
+                "bullist numlist outdent indent | link unlink image | code",
             block_formats: "Paragraph=p;Preformatted=pre;Heading 2=h2;Heading 3=h3;Heading 4=h4",
             width: '100%',
             height: '100%',
@@ -96,13 +101,9 @@ function TTSStudio(runtime, element) {
             statusbar: false,
             branding: false,
             browser_spellcheck: true,
-            setup: function(editor) {
-                editor.ui.registry.addButton('insertImage', {
-                    tooltip: 'Insert/Edit Image',
-                    icon: 'image',
-                    onAction: openImageModal
-                });
-            },
+            image_advtab: true,
+            file_picker_types: 'image',
+            file_picker_callback: filePicker,
             init_instance_callback: function(editor) {
                 tinyMceEditor = editor;
             }
@@ -215,10 +216,6 @@ function TTSStudio(runtime, element) {
     // Cancel button
     $('.tts-studio-cancel', element).on('click', function() {
         if (tinyMceEditor) {
-            var $modal = getImageModal();
-            if (_imageModalBound && $modal) {
-                $modal[0].removeEventListener('submitForm', onImageSubmit);
-            }
             tinyMceEditor.remove();
         }
         runtime.notify('cancel', {});
