@@ -1,6 +1,18 @@
 # TTS XBlock
 
-Text-to-Speech XBlock for Open edX. Provides narrated slides — instructors create rich HTML content and generate audio narration using the [Kokoro-82M](https://github.com/hexgrad/kokoro) model via [kokoro-fastapi](https://github.com/remsky/kokoro-fastapi) microservice.
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg?style=flat-square)](https://www.gnu.org/licenses/agpl-3.0)
+[![Python](https://img.shields.io/badge/python-3.11+-blue.svg?style=flat-square)](https://www.python.org/)
+[![Open edX](https://img.shields.io/badge/Open%20edX-Sumac+-orange.svg?style=flat-square)](https://openedx.org/)
+[![Kokoro-82M](https://img.shields.io/badge/TTS-Kokoro--82M-green.svg?style=flat-square)](https://github.com/hexgrad/kokoro)
+[![Tests](https://img.shields.io/badge/tests-17%20passed-brightgreen.svg?style=flat-square)](#development)
+
+**TTS XBlock** is a Text-to-Speech component for
+[Open edX](https://openedx.org/) that provides narrated slides — instructors create
+rich HTML content and generate audio narration using the
+[Kokoro-82M](https://github.com/hexgrad/kokoro) model via
+[kokoro-fastapi](https://github.com/remsky/kokoro-fastapi) microservice.
+
+Turn your course content into engaging audio-visual experiences!
 
 ## Features
 
