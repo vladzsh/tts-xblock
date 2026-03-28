@@ -1,70 +1,70 @@
-"""TO-DO: Write a description of what this XBlock is."""
+"""Text-to-Speech XBlock with Kokoro-82M narration."""
 
+import base64
+import logging
+
+import requests
 from importlib.resources import files
 
 from web_fragments.fragment import Fragment
 from xblock.core import XBlock
-from xblock.fields import Integer, Scope
+from xblock.fields import String, Scope
+
+log = logging.getLogger(__name__)
+
+
+def get_kokoro_api_url():
+    """Get Kokoro API URL from Django settings with fallback."""
+    try:
+        from django.conf import settings
+        return getattr(settings, 'KOKORO_API_URL', 'http://localhost:8880')
+    except Exception:
+        return 'http://localhost:8880'
 
 
 class TTSXBlock(XBlock):
-    """
-    TO-DO: document what your XBlock does.
-    """
+    """XBlock that displays HTML content with text-to-speech audio narration."""
 
-    # Fields are defined on the class.  You can access them in your code as
-    # self.<fieldname>.
-
-    # TO-DO: delete count, and define your own fields.
-    count = Integer(
-        default=0, scope=Scope.user_state,
-        help="A simple counter, to show something happening",
+    display_name = String(
+        default="TTS Slide",
+        scope=Scope.settings,
+        help="Display name for this component",
+    )
+    html_content = String(
+        default="",
+        scope=Scope.content,
+        help="HTML content to display to students",
+    )
+    tts_text = String(
+        default="",
+        scope=Scope.content,
+        help="Text to convert to speech",
+    )
+    voice = String(
+        default="af_heart",
+        scope=Scope.content,
+        help="Kokoro voice ID for TTS generation",
+    )
+    audio_data = String(
+        default="",
+        scope=Scope.content,
+        help="Base64-encoded MP3 audio data",
     )
 
     def resource_string(self, path):
         """Handy helper for getting resources from our kit."""
         return files(__package__).joinpath(path).read_text(encoding="utf-8")
 
-    # TO-DO: change this view to display your data your own way.
     def student_view(self, context=None):
-        """
-        The primary view of the TTSXBlock, shown to students
-        when viewing courses.
-        """
-        html = self.resource_string("static/html/tts.html")
-        frag = Fragment(html.format(self=self))
-        frag.add_css(self.resource_string("static/css/tts.css"))
-        frag.add_javascript(self.resource_string("static/js/src/tts.js"))
-        frag.initialize_js('TTSXBlock')
+        """Stub student view — implemented in Task 5."""
+        frag = Fragment("<p>TTS XBlock</p>")
         return frag
 
-    # TO-DO: change this handler to perform your own actions.  You may need more
-    # than one handler, or you may not need any handlers at all.
-    @XBlock.json_handler
-    def increment_count(self, data, suffix=''):
-        """
-        An example handler, which increments the data.
-        """
-        # Just to show data coming in...
-        assert data['hello'] == 'world'
-
-        self.count += 1
-        return {"count": self.count}
-
-    # TO-DO: change this to create the scenarios you'd like to see in the
-    # workbench while developing your XBlock.
     @staticmethod
     def workbench_scenarios():
         """A canned scenario for display in the workbench."""
         return [
             ("TTSXBlock",
              """<tts/>
-             """),
-            ("Multiple TTSXBlock",
-             """<vertical_demo>
-                <tts/>
-                <tts/>
-                <tts/>
-                </vertical_demo>
              """),
         ]
