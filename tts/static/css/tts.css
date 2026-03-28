@@ -145,14 +145,32 @@
 
 /* Studio styles */
 
+/* Expand the Studio modal when editing TTS XBlock */
+.modal-window:has(.tts-studio-editor) {
+    width: 90vw !important;
+    max-width: 1200px !important;
+    height: 85vh !important;
+    left: 50% !important;
+    top: 50% !important;
+    transform: translate(-50%, -50%) !important;
+}
+
+.modal-window:has(.tts-studio-editor) .modal-content {
+    height: calc(85vh - 100px) !important;
+    overflow-y: auto !important;
+}
+
 .tts-studio-editor {
     display: flex;
     flex-direction: column;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    height: 100%;
 }
 
 .tts-studio-body {
     padding: 24px 28px;
+    flex: 1;
+    overflow-y: auto;
 }
 
 /* Two-column layout */
