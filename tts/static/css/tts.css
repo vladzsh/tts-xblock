@@ -1,9 +1,125 @@
 /* CSS for TTSXBlock */
 
-.tts_block .count {
-    font-weight: bold;
+.tts_block {
+    padding: 16px;
 }
 
-.tts_block p {
+.tts-content {
+    margin-bottom: 16px;
+    line-height: 1.6;
+}
+
+.tts-audio {
+    margin-top: 12px;
+}
+
+.tts-audio audio {
+    width: 100%;
+}
+
+/* Studio styles */
+
+.tts-studio-editor {
+    padding: 20px;
+}
+
+.tts-studio-field {
+    margin-bottom: 16px;
+}
+
+.tts-studio-field label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+.tts-studio-field input[type="text"],
+.tts-studio-field textarea,
+.tts-studio-field select {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+.tts-studio-field textarea {
+    min-height: 120px;
+    font-family: monospace;
+}
+
+.tts-studio-field textarea.tts-text-input {
+    font-family: inherit;
+    min-height: 80px;
+}
+
+.tts-studio-generate {
+    margin-bottom: 16px;
+}
+
+.tts-studio-generate button {
+    padding: 8px 16px;
+    background-color: #0075b4;
+    color: white;
+    border: none;
+    border-radius: 4px;
     cursor: pointer;
+}
+
+.tts-studio-generate button:disabled {
+    background-color: #999;
+    cursor: not-allowed;
+}
+
+.tts-studio-generate .spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid #fff;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: tts-spin 0.8s linear infinite;
+    margin-left: 8px;
+    vertical-align: middle;
+}
+
+@keyframes tts-spin {
+    to { transform: rotate(360deg); }
+}
+
+.tts-studio-error {
+    color: #d9534f;
+    margin-top: 8px;
+    display: none;
+}
+
+.tts-studio-preview {
+    margin-bottom: 16px;
+}
+
+.tts-studio-preview audio {
+    width: 100%;
+}
+
+.tts-studio-buttons {
+    margin-top: 20px;
+}
+
+.tts-studio-buttons button {
+    padding: 8px 20px;
+    margin-right: 8px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.tts-studio-save {
+    background-color: #0075b4;
+    color: white;
+    border: none;
+}
+
+.tts-studio-cancel {
+    background-color: #eee;
+    color: #333;
+    border: 1px solid #ccc;
 }

@@ -1,5 +1,6 @@
 <div class="tts_block">
-<p>TTSXBlock: count is now
-    <span class='count'>{self.count}</span> (click me to increment).
-</p>
+    <div class="tts-content">{self.html_content}</div>
+    <div class="tts-audio" style="display: {audio_display};">
+        <audio controls src="data:audio/mp3;base64,{self.audio_data}"></audio>
+    </div>
 </div>

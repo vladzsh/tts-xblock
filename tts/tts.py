@@ -107,8 +107,13 @@ class TTSXBlock(XBlock):
             return {"status": "error", "message": str(exc)}
 
     def student_view(self, context=None):
-        """Stub student view — implemented in Task 5."""
-        frag = Fragment("<p>TTS XBlock</p>")
+        """The primary view of the TTSXBlock, shown to students."""
+        html = self.resource_string("static/html/tts.html")
+        audio_display = "block" if self.audio_data else "none"
+        frag = Fragment(html.format(self=self, audio_display=audio_display))
+        frag.add_css(self.resource_string("static/css/tts.css"))
+        frag.add_javascript(self.resource_string("static/js/src/tts.js"))
+        frag.initialize_js('TTSXBlock')
         return frag
 
     @staticmethod
