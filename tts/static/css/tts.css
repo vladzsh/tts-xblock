@@ -12,6 +12,7 @@
 /* Frosted Glass audio player */
 
 .tts-player-wrap {
+    max-width: 600px;
     background: linear-gradient(135deg, #ebf8ff, #e9d8fd);
     border-radius: 14px;
     padding: 2px;
@@ -29,9 +30,11 @@
     padding: 14px 18px;
 }
 
-.tts-play-btn {
+.tts_block .tts-player .tts-play-btn {
     width: 40px;
     height: 40px;
+    min-width: 40px;
+    min-height: 40px;
     border-radius: 50%;
     border: none;
     background: #5a67d8;
@@ -42,9 +45,14 @@
     justify-content: center;
     flex-shrink: 0;
     transition: background 0.2s;
+    padding: 0;
+    margin: 0;
+    line-height: 1;
+    box-shadow: none;
+    outline: none;
 }
 
-.tts-play-btn:hover {
+.tts_block .tts-player .tts-play-btn:hover {
     background: #4c51bf;
 }
 
@@ -115,20 +123,24 @@
     font-variant-numeric: tabular-nums;
 }
 
-.tts-volume-btn {
+.tts_block .tts-player .tts-volume-btn {
     background: none;
     border: none;
     color: #a0aec0;
     cursor: pointer;
     padding: 4px;
+    margin: 0;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
     transition: color 0.2s;
+    box-shadow: none;
+    outline: none;
+    line-height: 1;
 }
 
-.tts-volume-btn:hover {
+.tts_block .tts-player .tts-volume-btn:hover {
     color: #5a67d8;
 }
 
