@@ -1,2 +1,0 @@
-[xblock.v1]
-tts = tts:TTSXBlock

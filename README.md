@@ -31,12 +31,12 @@ Turn your course content into engaging audio-visual experiences!
 ## Architecture
 
 ```
-┌─────────────┐       ┌──────────────────┐
-│  Open edX   │       │  kokoro-fastapi   │
-│  LMS / CMS  │──────▶│  (Docker)         │
-│             │  HTTP  │  Kokoro-82M model │
+┌─────────────┐       ┌────────────────────┐
+│  Open edX   │       │  kokoro-fastapi    │
+│  LMS / CMS  │──────▶│  (Docker)          │
+│             │  HTTP │  Kokoro-82M model  │
 │  TTS XBlock │◀──────│  /v1/audio/speech  │
-└─────────────┘  MP3   └──────────────────┘
+└─────────────┘  MP3  └────────────────────┘
 ```
 
 - XBlock makes HTTP requests to kokoro-fastapi for TTS generation and voice listing

@@ -169,7 +169,7 @@
 }
 
 .tts-studio-body {
-    padding: 24px 28px;
+    padding: 0px 12px;
     flex: 1;
     overflow-y: auto;
 }
