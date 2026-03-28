@@ -1,0 +1,9 @@
+/* CSS for TTSXBlock */
+
+.tts_block .count {
+    font-weight: bold;
+}
+
+.tts_block p {
+    cursor: pointer;
+}
