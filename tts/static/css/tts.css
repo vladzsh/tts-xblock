@@ -9,12 +9,83 @@
     line-height: 1.6;
 }
 
-.tts-audio {
-    margin-top: 12px;
+/* Custom audio player */
+
+.tts-player {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-top: 16px;
 }
 
-.tts-audio audio {
-    width: 100%;
+.tts-play-btn,
+.tts-volume-btn {
+    background: none;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+    flex-shrink: 0;
+}
+
+.tts-play-btn {
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.tts-play-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.tts-volume-btn {
+    width: 32px;
+    height: 32px;
+}
+
+.tts-volume-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.tts-time,
+.tts-duration {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-width: 32px;
+    text-align: center;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.tts-progress {
+    flex: 1;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 3px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.tts-progress:hover {
+    height: 8px;
+}
+
+.tts-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    border-radius: 3px;
+    width: 0%;
+    transition: width 0.1s linear;
 }
 
 /* Studio styles */
