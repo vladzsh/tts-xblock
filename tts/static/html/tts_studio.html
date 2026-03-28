@@ -1,42 +1,47 @@
 <div class="tts-studio-editor">
 
-    <h2>TTS Slide Settings</h2>
+    <div class="tts-studio-body">
 
-    <div class="tts-studio-field">
-        <label for="tts-display-name">Component Name</label>
-        <input type="text" id="tts-display-name" value="{self.display_name}" />
-    </div>
+        <div class="tts-studio-field">
+            <label for="tts-display-name">Component Name</label>
+            <input type="text" id="tts-display-name" value="{self.display_name}" />
+        </div>
 
-    <div class="tts-studio-field">
-        <label for="tts-html-content">HTML Content</label>
-        <textarea id="tts-html-content">{self.html_content}</textarea>
-    </div>
+        <div class="tts-studio-field">
+            <label for="tts-html-content">HTML Content</label>
+            <textarea id="tts-html-content">{self.html_content}</textarea>
+        </div>
 
-    <div class="tts-studio-field">
-        <label for="tts-text">Text for Speech</label>
-        <textarea id="tts-text" class="tts-text-input">{self.tts_text}</textarea>
-    </div>
+        <div class="tts-studio-field">
+            <label for="tts-text">Text for Speech</label>
+            <textarea id="tts-text" class="tts-text-input">{self.tts_text}</textarea>
+        </div>
 
-    <div class="tts-studio-field">
-        <label for="tts-voice">Voice</label>
-        <select id="tts-voice">
-            <option value="{self.voice}" selected>{self.voice}</option>
-        </select>
-    </div>
+        <div class="tts-studio-row">
+            <div class="tts-studio-field tts-studio-field--voice">
+                <label for="tts-voice">Voice</label>
+                <select id="tts-voice">
+                    <option value="{self.voice}" selected>{self.voice}</option>
+                </select>
+            </div>
+            <div class="tts-studio-field tts-studio-field--generate">
+                <label>&nbsp;</label>
+                <button class="tts-generate-btn">Generate Audio</button>
+            </div>
+        </div>
 
-    <div class="tts-studio-generate">
-        <button class="tts-generate-btn">Generate Audio</button>
         <span class="tts-studio-error"></span>
+
+        <div class="tts-studio-preview" style="display: {audio_display};">
+            <label>Audio Preview</label>
+            <audio controls class="tts-audio-preview" src="{audio_src}"></audio>
+        </div>
+
     </div>
 
-    <div class="tts-studio-preview" style="display: {audio_display};">
-        <label>Audio Preview</label>
-        <audio controls class="tts-audio-preview" src="{audio_src}"></audio>
-    </div>
-
-    <div class="tts-studio-buttons">
-        <button class="tts-studio-save">Save</button>
+    <div class="tts-studio-footer">
         <button class="tts-studio-cancel">Cancel</button>
+        <button class="tts-studio-save">Save</button>
     </div>
 
 </div>

@@ -1,8 +1,5 @@
 /* CSS for TTSXBlock */
 
-.tts_block {
-    padding: 16px;
-}
 
 .tts-content {
     margin-bottom: 16px;
@@ -12,7 +9,9 @@
 /* Frosted Glass audio player */
 
 .tts-player-wrap {
-    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+    width: 50%;
     background: linear-gradient(135deg, #ebf8ff, #e9d8fd);
     border-radius: 14px;
     padding: 2px;
@@ -147,58 +146,104 @@
 /* Studio styles */
 
 .tts-studio-editor {
-    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.tts-studio-body {
+    padding: 24px 28px;
 }
 
 .tts-studio-field {
-    margin-bottom: 16px;
+    margin-bottom: 20px;
 }
 
 .tts-studio-field label {
     display: block;
-    font-weight: bold;
-    margin-bottom: 4px;
+    font-weight: 600;
+    font-size: 14px;
+    color: #1a202c;
+    margin-bottom: 6px;
 }
 
 .tts-studio-field input[type="text"],
 .tts-studio-field textarea,
 .tts-studio-field select {
     width: 100%;
-    padding: 8px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
+    padding: 10px 12px;
+    border: 1px solid #d2d6dc;
+    border-radius: 6px;
     box-sizing: border-box;
+    font-size: 14px;
+    color: #374151;
+    transition: border-color 0.15s;
+}
+
+.tts-studio-field input[type="text"]:focus,
+.tts-studio-field textarea:focus,
+.tts-studio-field select:focus {
+    border-color: #5a67d8;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(90, 103, 216, 0.1);
 }
 
 .tts-studio-field textarea {
-    min-height: 120px;
-    font-family: monospace;
+    min-height: 160px;
+    font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    resize: vertical;
 }
 
 .tts-studio-field textarea.tts-text-input {
     font-family: inherit;
-    min-height: 80px;
+    font-size: 14px;
+    min-height: 100px;
 }
 
-.tts-studio-generate {
-    margin-bottom: 16px;
+/* Voice + Generate row */
+
+.tts-studio-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    margin-bottom: 20px;
 }
 
-.tts-studio-generate button {
-    padding: 8px 16px;
-    background-color: #0075b4;
+.tts-studio-field--voice {
+    flex: 1;
+    margin-bottom: 0;
+}
+
+.tts-studio-field--generate {
+    margin-bottom: 0;
+}
+
+.tts-studio-editor .tts-generate-btn {
+    padding: 10px 20px;
+    background-color: #276749;
     color: white;
     border: none;
-    border-radius: 4px;
+    border-radius: 6px;
     cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background-color 0.15s;
+    line-height: 1.4;
 }
 
-.tts-studio-generate button:disabled {
-    background-color: #999;
+.tts-studio-editor .tts-generate-btn:hover {
+    background-color: #22543d;
+}
+
+.tts-studio-editor .tts-generate-btn:disabled {
+    background-color: #a0aec0;
     cursor: not-allowed;
 }
 
-.tts-studio-generate .spinner {
+.tts-studio-editor .tts-generate-btn .spinner {
     display: inline-block;
     width: 14px;
     height: 14px;
@@ -215,38 +260,68 @@
 }
 
 .tts-studio-error {
-    color: #d9534f;
-    margin-top: 8px;
+    color: #c53030;
+    font-size: 13px;
+    margin-bottom: 16px;
     display: none;
 }
 
 .tts-studio-preview {
-    margin-bottom: 16px;
+    margin-bottom: 8px;
+}
+
+.tts-studio-preview label {
+    display: block;
+    font-weight: 600;
+    font-size: 14px;
+    color: #1a202c;
+    margin-bottom: 6px;
 }
 
 .tts-studio-preview audio {
     width: 100%;
 }
 
-.tts-studio-buttons {
-    margin-top: 20px;
+/* Sticky footer with Save/Cancel */
+
+.tts-studio-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 28px;
+    border-top: 1px solid #e2e8f0;
+    background: #f7fafc;
 }
 
-.tts-studio-buttons button {
-    padding: 8px 20px;
-    margin-right: 8px;
-    border-radius: 4px;
+.tts-studio-editor .tts-studio-cancel {
+    padding: 9px 20px;
+    background: none;
+    color: #4a5568;
+    border: none;
+    border-radius: 6px;
     cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.15s;
 }
 
-.tts-studio-save {
-    background-color: #0075b4;
+.tts-studio-editor .tts-studio-cancel:hover {
+    color: #1a202c;
+}
+
+.tts-studio-editor .tts-studio-save {
+    padding: 9px 24px;
+    background-color: #276749;
     color: white;
     border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 0.15s;
 }
 
-.tts-studio-cancel {
-    background-color: #eee;
-    color: #333;
-    border: 1px solid #ccc;
+.tts-studio-editor .tts-studio-save:hover {
+    background-color: #22543d;
 }
