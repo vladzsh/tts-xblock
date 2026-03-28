@@ -58,4 +58,12 @@ function TTSXBlock(runtime, element) {
         $iconVol.toggle(!audio.muted);
         $iconMute.toggle(audio.muted);
     });
+
+    // Autoplay on page load
+    audio.play().then(function() {
+        $iconPlay.hide();
+        $iconPause.show();
+    }).catch(function() {
+        // Browser blocked autoplay — user must click play manually
+    });
 }

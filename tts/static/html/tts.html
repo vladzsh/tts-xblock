@@ -1,6 +1,4 @@
 <div class="tts_block">
-    <!-- html_content is trusted course-author HTML (same trust model as edx HtmlBlock) -->
-    <div class="tts-content">{self.html_content}</div>
     <div class="tts-player-wrap" style="display: {audio_display};">
         <audio class="tts-audio-el" src="data:audio/mpeg;base64,{self.audio_data}" preload="metadata"></audio>
         <div class="tts-player">
@@ -25,4 +23,6 @@
             </button>
         </div>
     </div>
+    <!-- html_content is trusted course-author HTML (same trust model as edx HtmlBlock) -->
+    <div class="tts-content">{self.html_content}</div>
 </div>
