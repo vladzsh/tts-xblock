@@ -73,13 +73,8 @@ function TTSStudio(runtime, element) {
         });
     });
 
-    // Studio modal Save button handler
-    // When Studio modal's Save is clicked, it triggers runtime.notify('save', {state: 'start'})
-    // We intercept by hooking into the modal's save action
-    var $modal = $(element).closest('.modal-window');
-    $modal.find('.action-save').on('click', function(e) {
-        e.preventDefault();
-
+    // Save button
+    $('.tts-studio-save', element).on('click', function() {
         runtime.notify('save', {state: 'start'});
 
         var data = {

@@ -168,7 +168,7 @@
 }
 
 .tts-studio-col-left textarea {
-    min-height: 450px;
+    min-height: 55vh !important;
 }
 
 .tts-studio-col-right {
@@ -283,5 +283,31 @@
 
 .tts-studio-preview audio {
     width: 100%;
+}
+
+/* Footer with Save */
+
+.tts-studio-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 16px 28px;
+    border-top: 1px solid #e2e8f0;
+    background: #f7fafc;
+}
+
+.tts-studio-editor .tts-studio-save {
+    padding: 10px 28px;
+    background-color: #276749;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background-color 0.15s;
+}
+
+.tts-studio-editor .tts-studio-save:hover {
+    background-color: #22543d;
 }
 
