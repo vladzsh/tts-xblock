@@ -155,6 +155,27 @@
     padding: 24px 28px;
 }
 
+/* Two-column layout */
+
+.tts-studio-columns {
+    display: flex;
+    gap: 24px;
+}
+
+.tts-studio-col-left {
+    flex: 1;
+    min-width: 0;
+}
+
+.tts-studio-col-left textarea {
+    min-height: 300px;
+}
+
+.tts-studio-col-right {
+    width: 320px;
+    flex-shrink: 0;
+}
+
 .tts-studio-field {
     margin-bottom: 20px;
 }
@@ -200,24 +221,6 @@
     font-family: inherit;
     font-size: 14px;
     min-height: 100px;
-}
-
-/* Voice + Generate row */
-
-.tts-studio-row {
-    display: flex;
-    gap: 12px;
-    align-items: flex-end;
-    margin-bottom: 20px;
-}
-
-.tts-studio-field--voice {
-    flex: 1;
-    margin-bottom: 0;
-}
-
-.tts-studio-field--generate {
-    margin-bottom: 0;
 }
 
 .tts-studio-editor .tts-generate-btn {
