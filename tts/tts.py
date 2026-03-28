@@ -116,12 +116,28 @@ class TTSXBlock(XBlock):
         frag.initialize_js('TTSXBlock')
         return frag
 
+    def _get_base_asset_url(self):
+        """Get the base URL for course assets."""
+        try:
+            from xmodule.contentstore.content import StaticContent
+            return StaticContent.get_base_url_path_for_course_assets(
+                self.scope_ids.usage_id.context_key
+            )
+        except Exception:
+            return ""
+
     def studio_view(self, context=None):
         """The Studio editing view."""
         html = self.resource_string("static/html/tts_studio.html")
         audio_display = "block" if self.audio_data else "none"
         audio_src = "data:audio/mpeg;base64," + self.audio_data if self.audio_data else ""
-        frag = Fragment(html.format(self=self, audio_display=audio_display, audio_src=audio_src))
+        base_asset_url = self._get_base_asset_url()
+        frag = Fragment(html.format(
+            self=self,
+            audio_display=audio_display,
+            audio_src=audio_src,
+            base_asset_url=base_asset_url,
+        ))
         frag.add_css(self.resource_string("static/css/tts.css"))
         frag.add_javascript(self.resource_string("static/js/src/tts_studio.js"))
         frag.initialize_js('TTSStudio')

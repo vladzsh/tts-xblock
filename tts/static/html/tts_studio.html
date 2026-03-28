@@ -1,10 +1,14 @@
-<div class="tts-studio-editor editor-with-buttons">
+<div class="tts-studio-editor editor-with-buttons" data-base-asset-url="{base_asset_url}">
 
     <div class="tts-studio-body">
 
         <div class="tts-studio-columns">
 
             <div class="tts-studio-col-left">
+                <div class="tts-studio-field">
+                    <label for="tts-display-name">Display Name</label>
+                    <input type="text" id="tts-display-name" value="{self.display_name}">
+                </div>
                 <div class="tts-studio-field">
                     <label for="tts-html-content">HTML Content</label>
                     <textarea id="tts-html-content">{self.html_content}</textarea>

@@ -12,10 +12,57 @@ function TTSStudio(runtime, element) {
     var $voiceSelect = $('#tts-voice', element);
     var tinyMceEditor = null;
 
-    // Initialize TinyMCE on HTML Content textarea
     var $htmlTextarea = $('#tts-html-content', element);
+    var baseAssetUrl = $(element).closest('.tts-studio-editor').data('base-asset-url') || '';
+    var useImageModal = !!window.STUDIO_FRONTEND_IN_CONTEXT_IMAGE_SELECTION;
+    var $imageModal = $('.modal-img-upload');
 
+    // Rewrite /static/ links to base asset URL and vice versa
+    function rewriteStaticLinks(content, fromPrefix, toPrefix) {
+        if (!content || !fromPrefix || !toPrefix) return content;
+        return content.replace(new RegExp(fromPrefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), toPrefix);
+    }
+
+    // Image modal: handle submitted image from Studio picker
+    function onImageSubmit(event) {
+        if (!event.detail || !tinyMceEditor) return;
+        var data = event.detail;
+        if (data.src) {
+            data.src = rewriteStaticLinks(data.src, '/static/', baseAssetUrl);
+        }
+        tinyMceEditor.insertContent(tinyMceEditor.dom.createHTML('img', data));
+        $('body').removeClass('modal-open');
+    }
+
+    // Image modal: open Studio image picker
+    function openImageModal() {
+        if (!$imageModal.length || !tinyMceEditor) return;
+
+        var img = $(tinyMceEditor.selection.getNode());
+        var attrs = { baseAssetUrl: baseAssetUrl };
+
+        if (img && img.is('img')) {
+            attrs.src = rewriteStaticLinks(img.attr('src'), baseAssetUrl, '/static/');
+            attrs.alt = img.attr('alt');
+            attrs.width = parseInt(img.attr('width'), 10) || img[0].naturalWidth;
+            attrs.height = parseInt(img.attr('height'), 10) || img[0].naturalHeight;
+            attrs.style = img.attr('style');
+        }
+
+        $('body').addClass('modal-open');
+        $imageModal[0].dispatchEvent(new CustomEvent('openModal', {
+            bubbles: true,
+            detail: attrs
+        }));
+    }
+
+    // Initialize TinyMCE
     function initTinyMCE(tinymce) {
+        var toolbarConfig = "formatselect | bold italic underline | " +
+            "alignleft aligncenter alignright | " +
+            "bullist numlist outdent indent | link unlink " +
+            (useImageModal ? "insertImage" : "image") + " | code";
+
         tinymce.init({
             target: $htmlTextarea[0],
             theme: "silver",
@@ -28,9 +75,7 @@ function TTSStudio(runtime, element) {
             extended_valid_elements: "*[*]",
             invalid_elements: "",
             plugins: "lists link image code",
-            toolbar: "formatselect | bold italic underline | " +
-                "alignleft aligncenter alignright | " +
-                "bullist numlist outdent indent | link unlink image | code",
+            toolbar: toolbarConfig,
             block_formats: "Paragraph=p;Preformatted=pre;Heading 2=h2;Heading 3=h3;Heading 4=h4",
             width: '100%',
             height: '100%',
@@ -38,8 +83,22 @@ function TTSStudio(runtime, element) {
             statusbar: false,
             branding: false,
             browser_spellcheck: true,
+            setup: function(editor) {
+                if (useImageModal) {
+                    editor.ui.registry.addButton('insertImage', {
+                        tooltip: 'Insert/Edit Image',
+                        icon: 'image',
+                        onAction: openImageModal
+                    });
+                }
+            },
             init_instance_callback: function(editor) {
                 tinyMceEditor = editor;
+
+                // Listen for image submissions from Studio modal
+                if (useImageModal && $imageModal.length) {
+                    $imageModal[0].addEventListener('submitForm', onImageSubmit);
+                }
             }
         });
     }
@@ -71,9 +130,7 @@ function TTSStudio(runtime, element) {
                 });
             }
         },
-        error: function() {
-            // Keep the current voice option if API is unavailable
-        }
+        error: function() {}
     });
 
     // Generate Audio button
@@ -152,6 +209,9 @@ function TTSStudio(runtime, element) {
     // Cancel button
     $('.tts-studio-cancel', element).on('click', function() {
         if (tinyMceEditor) {
+            if (useImageModal && $imageModal.length) {
+                $imageModal[0].removeEventListener('submitForm', onImageSubmit);
+            }
             tinyMceEditor.remove();
         }
         runtime.notify('cancel', {});
