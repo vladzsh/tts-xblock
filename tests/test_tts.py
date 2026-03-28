@@ -165,3 +165,84 @@ class TestGetVoicesHandler(TTSXBlockTestMixin, unittest.TestCase):
         result = self._call_handler(block, 'get_voices')
 
         self.assertEqual(result['status'], 'error')
+
+
+class TestTTSIntegration(TTSXBlockTestMixin, unittest.TestCase):
+    """Integration test for full TTS workflow."""
+
+    @patch('tts.tts.requests.post')
+    def test_full_studio_workflow(self, mock_post):
+        """Test: save settings, generate audio, verify student view data."""
+        block = self._make_block()
+
+        # Step 1: Save settings
+        result = self._call_handler(block, 'save_settings', {
+            'display_name': 'Lesson 1 Narration',
+            'html_content': '<h1>Welcome</h1><p>This is lesson one.</p>',
+            'tts_text': 'Welcome. This is lesson one.',
+            'voice': 'af_bella',
+        })
+        self.assertEqual(result['status'], 'ok')
+
+        # Step 2: Generate audio
+        fake_mp3 = b'\xff\xfb\x90\x00' * 50
+        mock_response = MagicMock()
+        mock_response.status_code = 200
+        mock_response.content = fake_mp3
+        mock_response.raise_for_status = MagicMock()
+        mock_post.return_value = mock_response
+
+        result = self._call_handler(block, 'generate_audio', {
+            'text': 'Welcome. This is lesson one.',
+            'voice': 'af_bella',
+        })
+        self.assertEqual(result['status'], 'ok')
+
+        # Step 3: Verify all fields are populated
+        self.assertEqual(block.display_name, 'Lesson 1 Narration')
+        self.assertEqual(block.html_content, '<h1>Welcome</h1><p>This is lesson one.</p>')
+        self.assertEqual(block.tts_text, 'Welcome. This is lesson one.')
+        self.assertEqual(block.voice, 'af_bella')
+        self.assertTrue(len(block.audio_data) > 0)
+
+        # Step 4: Verify kokoro API was called correctly
+        mock_post.assert_called_once_with(
+            'http://localhost:8880/v1/audio/speech',
+            json={
+                'model': 'kokoro',
+                'input': 'Welcome. This is lesson one.',
+                'voice': 'af_bella',
+                'response_format': 'mp3',
+                'stream': False,
+            },
+            timeout=30,
+        )
+
+    @patch('tts.tts.requests.post')
+    def test_regenerate_overwrites_audio(self, mock_post):
+        """Test that regenerating audio overwrites previous data."""
+        block = self._make_block()
+
+        # Generate first audio
+        mock_response_1 = MagicMock()
+        mock_response_1.status_code = 200
+        mock_response_1.content = b'first_audio_data'
+        mock_response_1.raise_for_status = MagicMock()
+        mock_post.return_value = mock_response_1
+
+        self._call_handler(block, 'generate_audio', {'text': 'First', 'voice': 'af_heart'})
+        first_audio = block.audio_data
+
+        # Generate second audio
+        mock_response_2 = MagicMock()
+        mock_response_2.status_code = 200
+        mock_response_2.content = b'second_audio_data'
+        mock_response_2.raise_for_status = MagicMock()
+        mock_post.return_value = mock_response_2
+
+        self._call_handler(block, 'generate_audio', {'text': 'Second', 'voice': 'af_bella'})
+        second_audio = block.audio_data
+
+        self.assertNotEqual(first_audio, second_audio)
+        self.assertEqual(block.tts_text, 'Second')
+        self.assertEqual(block.voice, 'af_bella')
