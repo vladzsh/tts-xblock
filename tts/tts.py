@@ -55,6 +55,34 @@ class TTSXBlock(XBlock):
         """Handy helper for getting resources from our kit."""
         return files(__package__).joinpath(path).read_text(encoding="utf-8")
 
+    @XBlock.json_handler
+    def generate_audio(self, data, suffix=''):
+        """Generate audio via kokoro-fastapi and store as base64 MP3."""
+        text = data.get('text', '')
+        voice = data.get('voice', 'af_heart')
+
+        try:
+            response = requests.post(
+                f"{get_kokoro_api_url()}/v1/audio/speech",
+                json={
+                    "model": "kokoro",
+                    "input": text,
+                    "voice": voice,
+                    "response_format": "mp3",
+                    "stream": False,
+                },
+                timeout=30,
+            )
+            response.raise_for_status()
+        except requests.exceptions.RequestException as exc:
+            log.error("Kokoro API error: %s", exc)
+            return {"status": "error", "message": str(exc)}
+
+        self.audio_data = base64.b64encode(response.content).decode('utf-8')
+        self.tts_text = text
+        self.voice = voice
+        return {"status": "ok", "audio_data": self.audio_data}
+
     def student_view(self, context=None):
         """Stub student view — implemented in Task 5."""
         frag = Fragment("<p>TTS XBlock</p>")

@@ -55,3 +55,52 @@ class TestTTSXBlockFields(TTSXBlockTestMixin, unittest.TestCase):
     def test_default_audio_data(self):
         block = self._make_block()
         self.assertEqual(block.audio_data, "")
+
+
+import requests as requests_lib
+
+
+class TestGenerateAudioHandler(TTSXBlockTestMixin, unittest.TestCase):
+    """Test the generate_audio handler."""
+
+    @patch('tts.tts.requests.post')
+    def test_generate_audio_success(self, mock_post):
+        """Test successful audio generation."""
+        fake_mp3 = b'\xff\xfb\x90\x00' * 100  # fake MP3 bytes
+        mock_response = MagicMock()
+        mock_response.status_code = 200
+        mock_response.content = fake_mp3
+        mock_response.raise_for_status = MagicMock()
+        mock_post.return_value = mock_response
+
+        block = self._make_block()
+        result = self._call_handler(block, 'generate_audio', {'text': 'Hello world', 'voice': 'af_bella'})
+
+        expected_b64 = base64.b64encode(fake_mp3).decode('utf-8')
+        self.assertEqual(result['status'], 'ok')
+        self.assertEqual(result['audio_data'], expected_b64)
+        self.assertEqual(block.audio_data, expected_b64)
+        self.assertEqual(block.tts_text, 'Hello world')
+        self.assertEqual(block.voice, 'af_bella')
+
+    @patch('tts.tts.requests.post')
+    def test_generate_audio_api_error(self, mock_post):
+        """Test handling of API errors."""
+        mock_post.side_effect = requests_lib.exceptions.ConnectionError("Connection refused")
+
+        block = self._make_block()
+        result = self._call_handler(block, 'generate_audio', {'text': 'Hello world', 'voice': 'af_heart'})
+
+        self.assertEqual(result['status'], 'error')
+        self.assertIn('message', result)
+
+    @patch('tts.tts.requests.post')
+    def test_generate_audio_timeout(self, mock_post):
+        """Test handling of request timeout."""
+        mock_post.side_effect = requests_lib.exceptions.Timeout("Request timed out")
+
+        block = self._make_block()
+        result = self._call_handler(block, 'generate_audio', {'text': 'Hello world', 'voice': 'af_heart'})
+
+        self.assertEqual(result['status'], 'error')
+        self.assertIn('message', result)
