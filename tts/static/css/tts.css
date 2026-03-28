@@ -26,7 +26,8 @@
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-radius: 12px;
-    padding: 14px 18px;
+    padding: 8px 14px;
+    min-width: 240px;
 }
 
 .tts_block .tts-player .tts-play-btn {
@@ -183,9 +184,25 @@
 .tts-studio-col-left {
     flex: 1;
     min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.tts-studio-col-left .tts-studio-field {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
 }
 
 .tts-studio-col-left textarea {
+    flex: 1;
+    min-height: 55vh !important;
+}
+
+/* TinyMCE container should fill available space */
+.tts-studio-col-left .tox-tinymce {
+    flex: 1 !important;
+    height: auto !important;
     min-height: 55vh !important;
 }
 

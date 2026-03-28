@@ -10,6 +10,58 @@ function TTSStudio(runtime, element) {
     var $preview = $('.tts-studio-preview', element);
     var $audioPlayer = $('.tts-audio-preview', element);
     var $voiceSelect = $('#tts-voice', element);
+    var tinyMceEditor = null;
+
+    // Initialize TinyMCE on HTML Content textarea
+    var $htmlTextarea = $('#tts-html-content', element);
+    if (typeof tinyMCE !== 'undefined') {
+        var tinyCssLinks = [];
+        $("link[rel=stylesheet][href*='tinymce']").filter("[href*='content']").each(function() {
+            tinyCssLinks.push($(this).attr("href"));
+        });
+
+        var baseUrl = "";
+        if (typeof baseUrl === 'undefined' || !baseUrl) {
+            baseUrl = "/static/";
+        }
+
+        tinyMCE.baseURL = baseUrl + "js/vendor/tinymce/js/tinymce";
+        tinyMCE.suffix = ".min";
+
+        tinyMCE.init({
+            target: $htmlTextarea[0],
+            theme: "silver",
+            skin: "studio-tmce5",
+            schema: "html5",
+            entity_encoding: "raw",
+            convert_urls: false,
+            content_css: tinyCssLinks.join(", "),
+            valid_children: "+body[style]",
+            valid_elements: "*[*]",
+            extended_valid_elements: "*[*]",
+            invalid_elements: "",
+            plugins: "lists, link, image, codemirror",
+            codemirror: {
+                path: baseUrl + "js/vendor",
+                disableFilesMerge: true,
+                jsFiles: ["codemirror-compressed.js"],
+                cssFiles: ["CodeMirror/codemirror.css"]
+            },
+            toolbar: "formatselect | bold italic underline | " +
+                "alignleft aligncenter alignright | " +
+                "bullist numlist outdent indent | link unlink image | code",
+            block_formats: "Paragraph=p;Preformatted=pre;Heading 2=h2;Heading 3=h3;Heading 4=h4",
+            width: '100%',
+            height: '100%',
+            menubar: false,
+            statusbar: false,
+            branding: false,
+            browser_spellcheck: true,
+            init_instance_callback: function(editor) {
+                tinyMceEditor = editor;
+            }
+        });
+    }
 
     // Load available voices on init
     var currentVoice = $voiceSelect.val();
@@ -73,13 +125,21 @@ function TTSStudio(runtime, element) {
         });
     });
 
+    // Helper: get HTML content from TinyMCE or fallback to textarea
+    function getHtmlContent() {
+        if (tinyMceEditor) {
+            return tinyMceEditor.getContent();
+        }
+        return $htmlTextarea.val();
+    }
+
     // Save button
     $('.tts-studio-save', element).on('click', function() {
         runtime.notify('save', {state: 'start'});
 
         var data = {
             display_name: $('#tts-display-name', element).val(),
-            html_content: $('#tts-html-content', element).val(),
+            html_content: getHtmlContent(),
             tts_text: $('#tts-text', element).val(),
             voice: $voiceSelect.val()
         };
@@ -101,6 +161,9 @@ function TTSStudio(runtime, element) {
 
     // Cancel button
     $('.tts-studio-cancel', element).on('click', function() {
+        if (tinyMceEditor) {
+            tinyMceEditor.remove();
+        }
         runtime.notify('cancel', {});
     });
 }
