@@ -129,9 +129,18 @@ class TTSXBlock(XBlock):
 
     @staticmethod
     def workbench_scenarios():
-        """A canned scenario for display in the workbench."""
+        """Canned scenarios for display in the workbench."""
         return [
             ("TTSXBlock",
              """<tts/>
+             """),
+            ("TTS with content",
+             """<tts html_content="&lt;h2&gt;Welcome&lt;/h2&gt;&lt;p&gt;This is a lesson.&lt;/p&gt;" tts_text="Welcome. This is a lesson." />
+             """),
+            ("Multiple TTS slides",
+             """<vertical_demo>
+                <tts/>
+                <tts/>
+                </vertical_demo>
              """),
         ]
