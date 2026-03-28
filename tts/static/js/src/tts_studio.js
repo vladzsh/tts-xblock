@@ -14,12 +14,9 @@ function TTSStudio(runtime, element) {
 
     // Initialize TinyMCE on HTML Content textarea
     var $htmlTextarea = $('#tts-html-content', element);
-    if (typeof tinyMCE !== 'undefined') {
-        // Detect base static URL from existing TinyMCE or script tags
-        var baseUrl = (tinyMCE.baseURL || '').replace(/js\/vendor\/tinymce\/js\/tinymce\/?$/, '') || '/static/';
-        if (!baseUrl.endsWith('/')) baseUrl += '/';
 
-        tinyMCE.init({
+    function initTinyMCE(tinymce) {
+        tinymce.init({
             target: $htmlTextarea[0],
             theme: "silver",
             skin: "studio-tmce5",
@@ -45,6 +42,15 @@ function TTSStudio(runtime, element) {
                 tinyMceEditor = editor;
             }
         });
+    }
+
+    // Load TinyMCE via require.js (same as edx-platform does)
+    if (typeof require !== 'undefined') {
+        require(['tinymce'], function(tinymce) {
+            initTinyMCE(tinymce);
+        });
+    } else if (typeof tinyMCE !== 'undefined') {
+        initTinyMCE(tinyMCE);
     }
 
     // Load available voices on init
