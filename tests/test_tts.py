@@ -104,3 +104,64 @@ class TestGenerateAudioHandler(TTSXBlockTestMixin, unittest.TestCase):
 
         self.assertEqual(result['status'], 'error')
         self.assertIn('message', result)
+
+
+class TestSaveSettingsHandler(TTSXBlockTestMixin, unittest.TestCase):
+    """Test the save_settings handler."""
+
+    def test_save_all_fields(self):
+        """Test saving all Studio fields."""
+        block = self._make_block()
+        result = self._call_handler(block, 'save_settings', {
+            'display_name': 'My TTS Slide',
+            'html_content': '<h1>Hello</h1>',
+            'tts_text': 'Hello world',
+            'voice': 'af_bella',
+        })
+
+        self.assertEqual(result['status'], 'ok')
+        self.assertEqual(block.display_name, 'My TTS Slide')
+        self.assertEqual(block.html_content, '<h1>Hello</h1>')
+        self.assertEqual(block.tts_text, 'Hello world')
+        self.assertEqual(block.voice, 'af_bella')
+
+    def test_save_partial_fields(self):
+        """Test saving only some fields preserves defaults."""
+        block = self._make_block()
+        result = self._call_handler(block, 'save_settings', {
+            'display_name': 'Updated Name',
+        })
+
+        self.assertEqual(result['status'], 'ok')
+        self.assertEqual(block.display_name, 'Updated Name')
+        self.assertEqual(block.html_content, '')
+        self.assertEqual(block.voice, 'af_heart')
+
+
+class TestGetVoicesHandler(TTSXBlockTestMixin, unittest.TestCase):
+    """Test the get_voices handler."""
+
+    @patch('tts.tts.requests.get')
+    def test_get_voices_success(self, mock_get):
+        """Test successful voice list retrieval."""
+        mock_response = MagicMock()
+        mock_response.status_code = 200
+        mock_response.json.return_value = {"voices": ["af_heart", "af_bella", "am_adam"]}
+        mock_response.raise_for_status = MagicMock()
+        mock_get.return_value = mock_response
+
+        block = self._make_block()
+        result = self._call_handler(block, 'get_voices')
+
+        self.assertIn('voices', result)
+        self.assertEqual(len(result['voices']), 3)
+
+    @patch('tts.tts.requests.get')
+    def test_get_voices_api_error(self, mock_get):
+        """Test handling of API errors when fetching voices."""
+        mock_get.side_effect = requests_lib.exceptions.ConnectionError("Connection refused")
+
+        block = self._make_block()
+        result = self._call_handler(block, 'get_voices')
+
+        self.assertEqual(result['status'], 'error')

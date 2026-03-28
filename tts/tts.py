@@ -83,6 +83,29 @@ class TTSXBlock(XBlock):
         self.voice = voice
         return {"status": "ok", "audio_data": self.audio_data}
 
+    @XBlock.json_handler
+    def save_settings(self, data, suffix=''):
+        """Save Studio settings."""
+        self.display_name = data.get('display_name', self.display_name)
+        self.html_content = data.get('html_content', self.html_content)
+        self.tts_text = data.get('tts_text', self.tts_text)
+        self.voice = data.get('voice', self.voice)
+        return {"status": "ok"}
+
+    @XBlock.json_handler
+    def get_voices(self, data, suffix=''):
+        """Fetch available voices from kokoro-fastapi."""
+        try:
+            response = requests.get(
+                f"{get_kokoro_api_url()}/v1/audio/voices",
+                timeout=10,
+            )
+            response.raise_for_status()
+            return response.json()
+        except requests.exceptions.RequestException as exc:
+            log.error("Kokoro API error fetching voices: %s", exc)
+            return {"status": "error", "message": str(exc)}
+
     def student_view(self, context=None):
         """Stub student view — implemented in Task 5."""
         frag = Fragment("<p>TTS XBlock</p>")
