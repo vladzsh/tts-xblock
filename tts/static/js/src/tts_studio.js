@@ -14,14 +14,19 @@ function TTSStudio(runtime, element) {
 
     var $htmlTextarea = $('#tts-html-content', element);
     var baseAssetUrl = $(element).closest('.tts-studio-editor').data('base-asset-url') || '';
-    var useImageModal = !!window.STUDIO_FRONTEND_IN_CONTEXT_IMAGE_SELECTION;
-    var $imageModal = $('.modal-img-upload');
+    // Image modal: check availability lazily at click time
+    function getImageModal() {
+        var $modal = $('.modal-img-upload');
+        return $modal.length ? $modal : null;
+    }
 
     // Rewrite /static/ links to base asset URL and vice versa
     function rewriteStaticLinks(content, fromPrefix, toPrefix) {
         if (!content || !fromPrefix || !toPrefix) return content;
         return content.replace(new RegExp(fromPrefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), toPrefix);
     }
+
+    var _imageModalBound = false;
 
     // Image modal: handle submitted image from Studio picker
     function onImageSubmit(event) {
@@ -36,7 +41,18 @@ function TTSStudio(runtime, element) {
 
     // Image modal: open Studio image picker
     function openImageModal() {
-        if (!$imageModal.length || !tinyMceEditor) return;
+        var $modal = getImageModal();
+        if (!$modal || !tinyMceEditor) {
+            // Fallback: open default TinyMCE image dialog
+            tinyMceEditor.execCommand('mceImage');
+            return;
+        }
+
+        // Bind submitForm listener once
+        if (!_imageModalBound) {
+            $modal[0].addEventListener('submitForm', onImageSubmit);
+            _imageModalBound = true;
+        }
 
         var img = $(tinyMceEditor.selection.getNode());
         var attrs = { baseAssetUrl: baseAssetUrl };
@@ -50,7 +66,7 @@ function TTSStudio(runtime, element) {
         }
 
         $('body').addClass('modal-open');
-        $imageModal[0].dispatchEvent(new CustomEvent('openModal', {
+        $modal[0].dispatchEvent(new CustomEvent('openModal', {
             bubbles: true,
             detail: attrs
         }));
@@ -58,11 +74,6 @@ function TTSStudio(runtime, element) {
 
     // Initialize TinyMCE
     function initTinyMCE(tinymce) {
-        var toolbarConfig = "formatselect | bold italic underline | " +
-            "alignleft aligncenter alignright | " +
-            "bullist numlist outdent indent | link unlink " +
-            (useImageModal ? "insertImage" : "image") + " | code";
-
         tinymce.init({
             target: $htmlTextarea[0],
             theme: "silver",
@@ -75,7 +86,9 @@ function TTSStudio(runtime, element) {
             extended_valid_elements: "*[*]",
             invalid_elements: "",
             plugins: "lists link image code",
-            toolbar: toolbarConfig,
+            toolbar: "formatselect | bold italic underline | " +
+                "alignleft aligncenter alignright | " +
+                "bullist numlist outdent indent | link unlink insertImage | code",
             block_formats: "Paragraph=p;Preformatted=pre;Heading 2=h2;Heading 3=h3;Heading 4=h4",
             width: '100%',
             height: '100%',
@@ -84,21 +97,14 @@ function TTSStudio(runtime, element) {
             branding: false,
             browser_spellcheck: true,
             setup: function(editor) {
-                if (useImageModal) {
-                    editor.ui.registry.addButton('insertImage', {
-                        tooltip: 'Insert/Edit Image',
-                        icon: 'image',
-                        onAction: openImageModal
-                    });
-                }
+                editor.ui.registry.addButton('insertImage', {
+                    tooltip: 'Insert/Edit Image',
+                    icon: 'image',
+                    onAction: openImageModal
+                });
             },
             init_instance_callback: function(editor) {
                 tinyMceEditor = editor;
-
-                // Listen for image submissions from Studio modal
-                if (useImageModal && $imageModal.length) {
-                    $imageModal[0].addEventListener('submitForm', onImageSubmit);
-                }
             }
         });
     }
@@ -209,8 +215,9 @@ function TTSStudio(runtime, element) {
     // Cancel button
     $('.tts-studio-cancel', element).on('click', function() {
         if (tinyMceEditor) {
-            if (useImageModal && $imageModal.length) {
-                $imageModal[0].removeEventListener('submitForm', onImageSubmit);
+            var $modal = getImageModal();
+            if (_imageModalBound && $modal) {
+                $modal[0].removeEventListener('submitForm', onImageSubmit);
             }
             tinyMceEditor.remove();
         }
