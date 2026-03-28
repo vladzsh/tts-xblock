@@ -73,8 +73,15 @@ function TTSStudio(runtime, element) {
         });
     });
 
-    // Save button
-    $('.tts-studio-save', element).on('click', function() {
+    // Studio modal Save button handler
+    // When Studio modal's Save is clicked, it triggers runtime.notify('save', {state: 'start'})
+    // We intercept by hooking into the modal's save action
+    var $modal = $(element).closest('.modal-window');
+    $modal.find('.action-save').on('click', function(e) {
+        e.preventDefault();
+
+        runtime.notify('save', {state: 'start'});
+
         var data = {
             display_name: $('#tts-display-name', element).val(),
             html_content: $('#tts-html-content', element).val(),
@@ -95,10 +102,5 @@ function TTSStudio(runtime, element) {
                 runtime.notify('error', {msg: 'Error saving settings.'});
             }
         });
-    });
-
-    // Cancel button
-    $('.tts-studio-cancel', element).on('click', function() {
-        runtime.notify('cancel', {});
     });
 }

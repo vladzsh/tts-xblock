@@ -168,7 +168,7 @@
 }
 
 .tts-studio-col-left textarea {
-    min-height: 300px;
+    min-height: 450px;
 }
 
 .tts-studio-col-right {
@@ -220,7 +220,7 @@
 .tts-studio-field textarea.tts-text-input {
     font-family: inherit;
     font-size: 14px;
-    min-height: 100px;
+    min-height: 160px;
 }
 
 .tts-studio-editor .tts-generate-btn {
@@ -285,46 +285,3 @@
     width: 100%;
 }
 
-/* Sticky footer with Save/Cancel */
-
-.tts-studio-footer {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 12px;
-    padding: 16px 28px;
-    border-top: 1px solid #e2e8f0;
-    background: #f7fafc;
-}
-
-.tts-studio-editor .tts-studio-cancel {
-    padding: 9px 20px;
-    background: none;
-    color: #4a5568;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 500;
-    transition: color 0.15s;
-}
-
-.tts-studio-editor .tts-studio-cancel:hover {
-    color: #1a202c;
-}
-
-.tts-studio-editor .tts-studio-save {
-    padding: 9px 24px;
-    background-color: #276749;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 500;
-    transition: background-color 0.15s;
-}
-
-.tts-studio-editor .tts-studio-save:hover {
-    background-color: #22543d;
-}
