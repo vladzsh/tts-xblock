@@ -4,6 +4,8 @@ import json
 import base64
 import unittest
 from unittest.mock import patch, MagicMock
+
+import requests as requests_lib
 from xblock.fields import ScopeIds
 from xblock.test.toy_runtime import ToyRuntime
 from tts import TTSXBlock
@@ -55,9 +57,6 @@ class TestTTSXBlockFields(TTSXBlockTestMixin, unittest.TestCase):
     def test_default_audio_data(self):
         block = self._make_block()
         self.assertEqual(block.audio_data, "")
-
-
-import requests as requests_lib
 
 
 class TestGenerateAudioHandler(TTSXBlockTestMixin, unittest.TestCase):
@@ -246,3 +245,22 @@ class TestTTSIntegration(TTSXBlockTestMixin, unittest.TestCase):
         self.assertNotEqual(first_audio, second_audio)
         self.assertEqual(block.tts_text, 'Second')
         self.assertEqual(block.voice, 'af_bella')
+
+
+class TestViewRendering(TTSXBlockTestMixin, unittest.TestCase):
+    """Test that views render without errors."""
+
+    def test_student_view_renders(self):
+        block = self._make_block()
+        frag = block.student_view()
+        self.assertIn('tts_block', frag.content)
+
+    def test_student_view_hides_audio_when_empty(self):
+        block = self._make_block()
+        frag = block.student_view()
+        self.assertIn('display: none', frag.content)
+
+    def test_studio_view_renders(self):
+        block = self._make_block()
+        frag = block.studio_view()
+        self.assertIn('tts-studio-editor', frag.content)

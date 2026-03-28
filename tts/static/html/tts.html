@@ -1,6 +1,7 @@
 <div class="tts_block">
+    <!-- html_content is trusted course-author HTML (same trust model as edx HtmlBlock) -->
     <div class="tts-content">{self.html_content}</div>
     <div class="tts-audio" style="display: {audio_display};">
-        <audio controls src="data:audio/mp3;base64,{self.audio_data}"></audio>
+        <audio controls src="data:audio/mpeg;base64,{self.audio_data}"></audio>
     </div>
 </div>

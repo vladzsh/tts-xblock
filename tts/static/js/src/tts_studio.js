@@ -58,7 +58,7 @@ function TTSStudio(runtime, element) {
                 $generateBtn.text('Generate Audio');
 
                 if (response.status === 'ok') {
-                    $audioPlayer.attr('src', 'data:audio/mp3;base64,' + response.audio_data);
+                    $audioPlayer.attr('src', 'data:audio/mpeg;base64,' + response.audio_data);
                     $preview.show();
                     $audioPlayer[0].load();
                 } else {
