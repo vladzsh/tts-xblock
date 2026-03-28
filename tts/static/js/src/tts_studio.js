@@ -15,18 +15,9 @@ function TTSStudio(runtime, element) {
     // Initialize TinyMCE on HTML Content textarea
     var $htmlTextarea = $('#tts-html-content', element);
     if (typeof tinyMCE !== 'undefined') {
-        var tinyCssLinks = [];
-        $("link[rel=stylesheet][href*='tinymce']").filter("[href*='content']").each(function() {
-            tinyCssLinks.push($(this).attr("href"));
-        });
-
-        var baseUrl = "";
-        if (typeof baseUrl === 'undefined' || !baseUrl) {
-            baseUrl = "/static/";
-        }
-
-        tinyMCE.baseURL = baseUrl + "js/vendor/tinymce/js/tinymce";
-        tinyMCE.suffix = ".min";
+        // Detect base static URL from existing TinyMCE or script tags
+        var baseUrl = (tinyMCE.baseURL || '').replace(/js\/vendor\/tinymce\/js\/tinymce\/?$/, '') || '/static/';
+        if (!baseUrl.endsWith('/')) baseUrl += '/';
 
         tinyMCE.init({
             target: $htmlTextarea[0],
@@ -35,18 +26,11 @@ function TTSStudio(runtime, element) {
             schema: "html5",
             entity_encoding: "raw",
             convert_urls: false,
-            content_css: tinyCssLinks.join(", "),
             valid_children: "+body[style]",
             valid_elements: "*[*]",
             extended_valid_elements: "*[*]",
             invalid_elements: "",
-            plugins: "lists, link, image, codemirror",
-            codemirror: {
-                path: baseUrl + "js/vendor",
-                disableFilesMerge: true,
-                jsFiles: ["codemirror-compressed.js"],
-                cssFiles: ["CodeMirror/codemirror.css"]
-            },
+            plugins: "lists link image code",
             toolbar: "formatselect | bold italic underline | " +
                 "alignleft aligncenter alignright | " +
                 "bullist numlist outdent indent | link unlink image | code",
