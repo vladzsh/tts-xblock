@@ -25,13 +25,12 @@ def package_data(pkg, roots):
 setup(
     name='tts-xblock',
     version='0.1',
-    description='tts XBlock',   # TODO: write a better description.
-    license='UNKNOWN',          # TODO: choose a license: 'AGPL v3' and 'Apache 2.0' are popular.
-    packages=[
-        'tts',
-    ],
+    description='Text-to-Speech XBlock with Kokoro-82M narration',
+    license='AGPL v3',
+    packages=['tts'],
     install_requires=[
         'XBlock',
+        'requests',
     ],
     entry_points={
         'xblock.v1': [
