@@ -7,6 +7,7 @@ import requests as requests_lib
 
 from tts.backends.base import TTSBackend, TTSBackendError
 from tts.backends.kokoro import KokoroBackend, DEFAULT_API_URL, DEFAULT_TIMEOUT, DEFAULT_VOICES_TIMEOUT
+from tts.backends import get_backend, _reset_backend
 
 
 class TestTTSBackendBase(unittest.TestCase):
@@ -174,3 +175,60 @@ class TestKokoroBackend(unittest.TestCase):
         """Returns af_heart as default."""
         backend = KokoroBackend()
         self.assertEqual(backend.get_default_voice(), "af_heart")
+
+
+class TestGetBackend(unittest.TestCase):
+    """Test backend resolution and caching."""
+
+    def tearDown(self):
+        _reset_backend()
+
+    @patch('tts.backends.settings', create=True)
+    def test_resolves_default_backend(self, mock_settings):
+        """Default TTS_BACKEND resolves to KokoroBackend."""
+        mock_settings.TTS_BACKEND = "tts.backends.kokoro.KokoroBackend"
+        mock_settings.TTS_BACKEND_OPTIONS = {}
+
+        backend = get_backend()
+
+        self.assertIsInstance(backend, KokoroBackend)
+
+    @patch('tts.backends.settings', create=True)
+    def test_passes_options_to_backend(self, mock_settings):
+        """TTS_BACKEND_OPTIONS are passed to backend __init__."""
+        mock_settings.TTS_BACKEND = "tts.backends.kokoro.KokoroBackend"
+        mock_settings.TTS_BACKEND_OPTIONS = {"api_url": "http://custom:9999"}
+
+        backend = get_backend()
+
+        self.assertEqual(backend.api_url, "http://custom:9999")
+
+    @patch('tts.backends.settings', create=True)
+    def test_caches_backend_instance(self, mock_settings):
+        """get_backend() returns the same instance on repeated calls."""
+        mock_settings.TTS_BACKEND = "tts.backends.kokoro.KokoroBackend"
+        mock_settings.TTS_BACKEND_OPTIONS = {}
+
+        backend1 = get_backend()
+        backend2 = get_backend()
+
+        self.assertIs(backend1, backend2)
+
+    @patch('tts.backends.settings', create=True)
+    def test_invalid_path_raises_import_error(self, mock_settings):
+        """Invalid dotted path raises ImportError."""
+        mock_settings.TTS_BACKEND = "nonexistent.module.Backend"
+        mock_settings.TTS_BACKEND_OPTIONS = {}
+
+        with self.assertRaises(ImportError):
+            get_backend()
+
+    @patch('tts.backends.settings', create=True)
+    def test_non_subclass_raises_error(self, mock_settings):
+        """Class that doesn't extend TTSBackend raises ImproperlyConfigured."""
+        mock_settings.TTS_BACKEND = "tts.tts.TTSXBlock"
+        mock_settings.TTS_BACKEND_OPTIONS = {}
+
+        from django.core.exceptions import ImproperlyConfigured
+        with self.assertRaises(ImproperlyConfigured):
+            get_backend()
