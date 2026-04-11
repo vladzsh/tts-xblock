@@ -30,13 +30,15 @@ can be used by implementing a custom backend.
 ## Architecture
 
 ```
-┌─────────────┐       ┌────────────────────┐
-│  Open edX   │       │  TTS Backend       │
-│  LMS / CMS  │       │  (configurable)    │
-│             │       │                    │
-│  TTS XBlock │──────▶│  e.g. Kokoro-82M   │
-│  get_backend()      │  via kokoro-fastapi │
-└─────────────┘  OGG  └────────────────────┘
+┌───────────────┐         ┌──────────────────┐
+│   Open edX    │         │   TTS Backend    │
+│   LMS / CMS   │         │  (configurable)  │
+│               │         │                  │
+│   TTS XBlock  │────────▶│ e.g. Kokoro-82M  │
+│               │   OGG   │ via kokoro-fastapi│
+└───────────────┘         └──────────────────┘
+        │
+   get_backend()
 ```
 
 - XBlock delegates to a pluggable `TTSBackend` resolved via Django settings
