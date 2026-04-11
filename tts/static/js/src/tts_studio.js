@@ -4,12 +4,14 @@ function TTSStudio(runtime, element) {
     var generateUrl = runtime.handlerUrl(element, 'generate_audio');
     var saveUrl = runtime.handlerUrl(element, 'save_settings');
     var voicesUrl = runtime.handlerUrl(element, 'get_voices');
+    var languagesUrl = runtime.handlerUrl(element, 'get_languages');
 
     var $generateBtn = $('.tts-generate-btn', element);
     var $errorMsg = $('.tts-studio-error', element);
     var $preview = $('.tts-studio-preview', element);
     var $audioPlayer = $('.tts-audio-preview', element);
     var $voiceSelect = $('#tts-voice', element);
+    var $langSelect = $('#tts-language', element);
     var tinyMceEditor = null;
 
     var $htmlTextarea = $('#tts-html-content', element);
@@ -32,7 +34,6 @@ function TTSStudio(runtime, element) {
                 'X-CSRFToken': $.cookie('csrftoken')
             },
             success: function(response) {
-                // Response contains the asset URL
                 var assetUrl = response.asset && response.asset.url;
                 if (!assetUrl && response.url) {
                     assetUrl = response.url;
@@ -60,12 +61,10 @@ function TTSStudio(runtime, element) {
             if (!file) return;
 
             if (courseKey) {
-                // Upload to Studio content store
                 uploadImageToStudio(file, function(url) {
                     callback(url, { alt: file.name });
                 });
             } else {
-                // Fallback: convert to data URL (for workbench/no course context)
                 var reader = new FileReader();
                 reader.onload = function() {
                     callback(reader.result, { alt: file.name });
@@ -119,26 +118,59 @@ function TTSStudio(runtime, element) {
         initTinyMCE(tinyMCE);
     }
 
-    // Load available voices on init
-    var currentVoice = $voiceSelect.val();
+    // Load voices, optionally filtered by language
+    function loadVoices(lang) {
+        var currentVoice = $voiceSelect.val();
+        var data = {};
+        if (lang) {
+            data.lang = lang;
+        }
+        $.ajax({
+            type: "POST",
+            url: voicesUrl,
+            data: JSON.stringify(data),
+            success: function(response) {
+                if (response.voices) {
+                    $voiceSelect.empty();
+                    response.voices.forEach(function(voice) {
+                        var id = voice.id || voice;
+                        var name = voice.name || voice;
+                        var $option = $('<option>').val(id).text(name);
+                        if (id === currentVoice) {
+                            $option.prop('selected', true);
+                        }
+                        $voiceSelect.append($option);
+                    });
+                }
+            },
+            error: function() {}
+        });
+    }
+
+    // Load languages on init
     $.ajax({
         type: "POST",
-        url: voicesUrl,
+        url: languagesUrl,
         data: JSON.stringify({}),
         success: function(response) {
-            if (response.voices) {
-                $voiceSelect.empty();
-                response.voices.forEach(function(voice) {
-                    var $option = $('<option>').val(voice).text(voice);
-                    if (voice === currentVoice) {
-                        $option.prop('selected', true);
-                    }
-                    $voiceSelect.append($option);
+            if (response.languages) {
+                response.languages.forEach(function(lang) {
+                    var $option = $('<option>').val(lang.code).text(lang.name);
+                    $langSelect.append($option);
                 });
             }
         },
         error: function() {}
     });
+
+    // Filter voices when language changes
+    $langSelect.on('change', function() {
+        var lang = $(this).val();
+        loadVoices(lang || null);
+    });
+
+    // Load all voices on init
+    loadVoices(null);
 
     // Generate Audio button
     $generateBtn.on('click', function() {
@@ -164,7 +196,7 @@ function TTSStudio(runtime, element) {
                 $generateBtn.text('Generate Audio');
 
                 if (response.status === 'ok') {
-                    $audioPlayer.attr('src', 'data:audio/mpeg;base64,' + response.audio_data);
+                    $audioPlayer.attr('src', 'data:audio/ogg;base64,' + response.audio_data);
                     $preview.show();
                     $audioPlayer[0].load();
                 } else {
