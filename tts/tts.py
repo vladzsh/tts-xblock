@@ -79,8 +79,8 @@ class TTSXBlock(XBlock):
     def get_voices(self, data, suffix=''):
         """Fetch available voices from configured TTS backend."""
         lang = data.get('lang')
+        backend = get_backend()
         try:
-            backend = get_backend()
             voices = backend.get_voices(lang)
             return {"voices": voices}
         except TTSBackendError as exc:
@@ -90,8 +90,8 @@ class TTSXBlock(XBlock):
     @XBlock.json_handler
     def get_languages(self, data, suffix=''):
         """Fetch supported languages from configured TTS backend."""
+        backend = get_backend()
         try:
-            backend = get_backend()
             languages = backend.get_supported_languages()
             return {"languages": languages}
         except TTSBackendError as exc:
