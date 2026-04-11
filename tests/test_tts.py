@@ -5,10 +5,10 @@ import base64
 import unittest
 from unittest.mock import patch, MagicMock
 
-import requests as requests_lib
 from xblock.fields import ScopeIds
 from xblock.test.toy_runtime import ToyRuntime
 from tts import TTSXBlock
+from tts.backends.base import TTSBackendError
 
 
 class TTSXBlockTestMixin:
@@ -34,6 +34,21 @@ class TTSXBlockTestMixin:
         response = getattr(block, handler_name)(request)
         return json.loads(response.body)
 
+    def _make_mock_backend(self):
+        """Create a mock backend with default return values."""
+        backend = MagicMock()
+        backend.get_default_voice.return_value = "af_heart"
+        backend.get_voices.return_value = [
+            {"id": "af_heart", "name": "af_heart"},
+            {"id": "af_bella", "name": "af_bella"},
+        ]
+        backend.get_supported_languages.return_value = [
+            {"code": "a", "name": "American English"},
+            {"code": "b", "name": "British English"},
+        ]
+        backend.generate_audio.return_value = b'\x4f\x67\x67\x53' * 100
+        return backend
+
 
 class TestTTSXBlockFields(TTSXBlockTestMixin, unittest.TestCase):
     """Test XBlock field definitions and defaults."""
@@ -52,7 +67,7 @@ class TestTTSXBlockFields(TTSXBlockTestMixin, unittest.TestCase):
 
     def test_default_voice(self):
         block = self._make_block()
-        self.assertEqual(block.voice, "af_heart")
+        self.assertEqual(block.voice, "")
 
     def test_default_audio_data(self):
         block = self._make_block()
@@ -62,47 +77,57 @@ class TestTTSXBlockFields(TTSXBlockTestMixin, unittest.TestCase):
 class TestGenerateAudioHandler(TTSXBlockTestMixin, unittest.TestCase):
     """Test the generate_audio handler."""
 
-    @patch('tts.tts.requests.post')
-    def test_generate_audio_success(self, mock_post):
+    @patch('tts.tts.get_backend')
+    def test_generate_audio_success(self, mock_get_backend):
         """Test successful audio generation."""
-        fake_mp3 = b'\xff\xfb\x90\x00' * 100  # fake MP3 bytes
-        mock_response = MagicMock()
-        mock_response.status_code = 200
-        mock_response.content = fake_mp3
-        mock_response.raise_for_status = MagicMock()
-        mock_post.return_value = mock_response
+        fake_ogg = b'\x4f\x67\x67\x53' * 100
+        mock_backend = self._make_mock_backend()
+        mock_backend.generate_audio.return_value = fake_ogg
+        mock_get_backend.return_value = mock_backend
 
         block = self._make_block()
-        result = self._call_handler(block, 'generate_audio', {'text': 'Hello world', 'voice': 'af_bella'})
+        result = self._call_handler(block, 'generate_audio', {
+            'text': 'Hello world',
+            'voice': 'af_bella',
+        })
 
-        expected_b64 = base64.b64encode(fake_mp3).decode('utf-8')
+        expected_b64 = base64.b64encode(fake_ogg).decode('utf-8')
         self.assertEqual(result['status'], 'ok')
         self.assertEqual(result['audio_data'], expected_b64)
         self.assertEqual(block.audio_data, expected_b64)
         self.assertEqual(block.tts_text, 'Hello world')
         self.assertEqual(block.voice, 'af_bella')
+        mock_backend.generate_audio.assert_called_once_with('Hello world', 'af_bella')
 
-    @patch('tts.tts.requests.post')
-    def test_generate_audio_api_error(self, mock_post):
-        """Test handling of API errors."""
-        mock_post.side_effect = requests_lib.exceptions.ConnectionError("Connection refused")
-
-        block = self._make_block()
-        result = self._call_handler(block, 'generate_audio', {'text': 'Hello world', 'voice': 'af_heart'})
-
-        self.assertEqual(result['status'], 'error')
-        self.assertIn('message', result)
-
-    @patch('tts.tts.requests.post')
-    def test_generate_audio_timeout(self, mock_post):
-        """Test handling of request timeout."""
-        mock_post.side_effect = requests_lib.exceptions.Timeout("Request timed out")
+    @patch('tts.tts.get_backend')
+    def test_generate_audio_backend_error(self, mock_get_backend):
+        """Test handling of backend errors."""
+        mock_backend = self._make_mock_backend()
+        mock_backend.generate_audio.side_effect = TTSBackendError("Connection refused")
+        mock_get_backend.return_value = mock_backend
 
         block = self._make_block()
-        result = self._call_handler(block, 'generate_audio', {'text': 'Hello world', 'voice': 'af_heart'})
+        result = self._call_handler(block, 'generate_audio', {
+            'text': 'Hello world',
+            'voice': 'af_heart',
+        })
 
         self.assertEqual(result['status'], 'error')
-        self.assertIn('message', result)
+        self.assertIn('Connection refused', result['message'])
+
+    @patch('tts.tts.get_backend')
+    def test_generate_audio_uses_default_voice(self, mock_get_backend):
+        """When no voice provided, uses backend default."""
+        mock_backend = self._make_mock_backend()
+        mock_get_backend.return_value = mock_backend
+
+        block = self._make_block()
+        result = self._call_handler(block, 'generate_audio', {
+            'text': 'Hello world',
+        })
+
+        self.assertEqual(result['status'], 'ok')
+        mock_backend.generate_audio.assert_called_once_with('Hello world', 'af_heart')
 
 
 class TestSaveSettingsHandler(TTSXBlockTestMixin, unittest.TestCase):
@@ -134,31 +159,41 @@ class TestSaveSettingsHandler(TTSXBlockTestMixin, unittest.TestCase):
         self.assertEqual(result['status'], 'ok')
         self.assertEqual(block.display_name, 'Updated Name')
         self.assertEqual(block.html_content, '')
-        self.assertEqual(block.voice, 'af_heart')
+        self.assertEqual(block.voice, '')
 
 
 class TestGetVoicesHandler(TTSXBlockTestMixin, unittest.TestCase):
     """Test the get_voices handler."""
 
-    @patch('tts.tts.requests.get')
-    def test_get_voices_success(self, mock_get):
+    @patch('tts.tts.get_backend')
+    def test_get_voices_success(self, mock_get_backend):
         """Test successful voice list retrieval."""
-        mock_response = MagicMock()
-        mock_response.status_code = 200
-        mock_response.json.return_value = {"voices": ["af_heart", "af_bella", "am_adam"]}
-        mock_response.raise_for_status = MagicMock()
-        mock_get.return_value = mock_response
+        mock_backend = self._make_mock_backend()
+        mock_get_backend.return_value = mock_backend
 
         block = self._make_block()
         result = self._call_handler(block, 'get_voices')
 
         self.assertIn('voices', result)
-        self.assertEqual(len(result['voices']), 3)
+        self.assertEqual(len(result['voices']), 2)
 
-    @patch('tts.tts.requests.get')
-    def test_get_voices_api_error(self, mock_get):
-        """Test handling of API errors when fetching voices."""
-        mock_get.side_effect = requests_lib.exceptions.ConnectionError("Connection refused")
+    @patch('tts.tts.get_backend')
+    def test_get_voices_with_lang(self, mock_get_backend):
+        """Test voice list filtered by language."""
+        mock_backend = self._make_mock_backend()
+        mock_get_backend.return_value = mock_backend
+
+        block = self._make_block()
+        result = self._call_handler(block, 'get_voices', {'lang': 'a'})
+
+        mock_backend.get_voices.assert_called_once_with('a')
+
+    @patch('tts.tts.get_backend')
+    def test_get_voices_backend_error(self, mock_get_backend):
+        """Test handling of backend errors when fetching voices."""
+        mock_backend = self._make_mock_backend()
+        mock_backend.get_voices.side_effect = TTSBackendError("Connection refused")
+        mock_get_backend.return_value = mock_backend
 
         block = self._make_block()
         result = self._call_handler(block, 'get_voices')
@@ -166,12 +201,45 @@ class TestGetVoicesHandler(TTSXBlockTestMixin, unittest.TestCase):
         self.assertEqual(result['status'], 'error')
 
 
+class TestGetLanguagesHandler(TTSXBlockTestMixin, unittest.TestCase):
+    """Test the get_languages handler."""
+
+    @patch('tts.tts.get_backend')
+    def test_get_languages_success(self, mock_get_backend):
+        """Test successful language list retrieval."""
+        mock_backend = self._make_mock_backend()
+        mock_get_backend.return_value = mock_backend
+
+        block = self._make_block()
+        result = self._call_handler(block, 'get_languages')
+
+        self.assertIn('languages', result)
+        self.assertEqual(len(result['languages']), 2)
+
+    @patch('tts.tts.get_backend')
+    def test_get_languages_backend_error(self, mock_get_backend):
+        """Test handling of backend errors when fetching languages."""
+        mock_backend = self._make_mock_backend()
+        mock_backend.get_supported_languages.side_effect = TTSBackendError("fail")
+        mock_get_backend.return_value = mock_backend
+
+        block = self._make_block()
+        result = self._call_handler(block, 'get_languages')
+
+        self.assertEqual(result['status'], 'error')
+
+
 class TestTTSIntegration(TTSXBlockTestMixin, unittest.TestCase):
     """Integration test for full TTS workflow."""
 
-    @patch('tts.tts.requests.post')
-    def test_full_studio_workflow(self, mock_post):
-        """Test: save settings, generate audio, verify student view data."""
+    @patch('tts.tts.get_backend')
+    def test_full_studio_workflow(self, mock_get_backend):
+        """Test: save settings, generate audio, verify fields."""
+        mock_backend = self._make_mock_backend()
+        fake_ogg = b'\x4f\x67\x67\x53' * 50
+        mock_backend.generate_audio.return_value = fake_ogg
+        mock_get_backend.return_value = mock_backend
+
         block = self._make_block()
 
         # Step 1: Save settings
@@ -184,13 +252,6 @@ class TestTTSIntegration(TTSXBlockTestMixin, unittest.TestCase):
         self.assertEqual(result['status'], 'ok')
 
         # Step 2: Generate audio
-        fake_mp3 = b'\xff\xfb\x90\x00' * 50
-        mock_response = MagicMock()
-        mock_response.status_code = 200
-        mock_response.content = fake_mp3
-        mock_response.raise_for_status = MagicMock()
-        mock_post.return_value = mock_response
-
         result = self._call_handler(block, 'generate_audio', {
             'text': 'Welcome. This is lesson one.',
             'voice': 'af_bella',
@@ -204,41 +265,27 @@ class TestTTSIntegration(TTSXBlockTestMixin, unittest.TestCase):
         self.assertEqual(block.voice, 'af_bella')
         self.assertTrue(len(block.audio_data) > 0)
 
-        # Step 4: Verify kokoro API was called correctly
-        mock_post.assert_called_once_with(
-            'http://localhost:8880/v1/audio/speech',
-            json={
-                'model': 'kokoro',
-                'input': 'Welcome. This is lesson one.',
-                'voice': 'af_bella',
-                'response_format': 'mp3',
-                'stream': False,
-            },
-            timeout=30,
+        # Step 4: Verify backend was called correctly
+        mock_backend.generate_audio.assert_called_once_with(
+            'Welcome. This is lesson one.',
+            'af_bella',
         )
 
-    @patch('tts.tts.requests.post')
-    def test_regenerate_overwrites_audio(self, mock_post):
+    @patch('tts.tts.get_backend')
+    def test_regenerate_overwrites_audio(self, mock_get_backend):
         """Test that regenerating audio overwrites previous data."""
+        mock_backend = self._make_mock_backend()
+        mock_get_backend.return_value = mock_backend
+
         block = self._make_block()
 
         # Generate first audio
-        mock_response_1 = MagicMock()
-        mock_response_1.status_code = 200
-        mock_response_1.content = b'first_audio_data'
-        mock_response_1.raise_for_status = MagicMock()
-        mock_post.return_value = mock_response_1
-
+        mock_backend.generate_audio.return_value = b'first_audio_data'
         self._call_handler(block, 'generate_audio', {'text': 'First', 'voice': 'af_heart'})
         first_audio = block.audio_data
 
         # Generate second audio
-        mock_response_2 = MagicMock()
-        mock_response_2.status_code = 200
-        mock_response_2.content = b'second_audio_data'
-        mock_response_2.raise_for_status = MagicMock()
-        mock_post.return_value = mock_response_2
-
+        mock_backend.generate_audio.return_value = b'second_audio_data'
         self._call_handler(block, 'generate_audio', {'text': 'Second', 'voice': 'af_bella'})
         second_audio = block.audio_data
 
@@ -264,3 +311,10 @@ class TestViewRendering(TTSXBlockTestMixin, unittest.TestCase):
         block = self._make_block()
         frag = block.studio_view()
         self.assertIn('tts-studio-editor', frag.content)
+
+    def test_student_view_uses_ogg_mime(self):
+        block = self._make_block()
+        block.audio_data = "dGVzdA=="
+        frag = block.student_view()
+        self.assertIn('audio/ogg', frag.content)
+        self.assertNotIn('audio/mpeg', frag.content)
