@@ -25,9 +25,9 @@ def package_data(pkg, roots):
 setup(
     name='tts-xblock',
     version='0.1',
-    description='Text-to-Speech XBlock with Kokoro-82M narration',
+    description='Text-to-Speech XBlock with pluggable TTS backend',
     license='AGPL v3',
-    packages=['tts'],
+    packages=['tts', 'tts.backends'],
     install_requires=[
         'XBlock',
         'requests',
