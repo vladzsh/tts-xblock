@@ -1,8 +1,12 @@
 """Tests for TTS backend abstraction."""
 
 import unittest
+from unittest.mock import patch, MagicMock
+
+import requests as requests_lib
 
 from tts.backends.base import TTSBackend, TTSBackendError
+from tts.backends.kokoro import KokoroBackend, DEFAULT_API_URL, DEFAULT_TIMEOUT, DEFAULT_VOICES_TIMEOUT
 
 
 class TestTTSBackendBase(unittest.TestCase):
@@ -59,12 +63,6 @@ class TestTTSBackendBase(unittest.TestCase):
         """TTSBackendError can be raised and caught."""
         with self.assertRaises(TTSBackendError):
             raise TTSBackendError("connection refused")
-
-
-from unittest.mock import patch, MagicMock
-import requests as requests_lib
-
-from tts.backends.kokoro import KokoroBackend, DEFAULT_API_URL, DEFAULT_TIMEOUT, DEFAULT_VOICES_TIMEOUT
 
 
 class TestKokoroBackend(unittest.TestCase):

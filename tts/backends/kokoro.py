@@ -26,7 +26,7 @@ class KokoroBackend(TTSBackend):
         self.timeout = self.options.get("timeout", DEFAULT_TIMEOUT)
         self.voices_timeout = self.options.get("voices_timeout", DEFAULT_VOICES_TIMEOUT)
 
-    def generate_audio(self, text, voice):
+    def generate_audio(self, text: str, voice: str) -> bytes:
         try:
             response = requests.post(
                 f"{self.api_url}/v1/audio/speech",
@@ -44,7 +44,7 @@ class KokoroBackend(TTSBackend):
         except requests.exceptions.RequestException as exc:
             raise TTSBackendError(str(exc)) from exc
 
-    def get_voices(self, lang=None):
+    def get_voices(self, lang: str | None = None) -> list[dict]:
         try:
             response = requests.get(
                 f"{self.api_url}/v1/audio/voices",
@@ -60,14 +60,14 @@ class KokoroBackend(TTSBackend):
             if isinstance(v, str):
                 result.append({"id": v, "name": v})
             else:
-                result.append(v)
+                result.append({"id": v.get("id", ""), "name": v.get("name", str(v))})
 
         if lang:
             result = [v for v in result if v["id"].startswith(lang)]
 
         return result
 
-    def get_supported_languages(self):
+    def get_supported_languages(self) -> list[dict]:
         return [
             {"code": "a", "name": "American English"},
             {"code": "b", "name": "British English"},
@@ -80,5 +80,5 @@ class KokoroBackend(TTSBackend):
             {"code": "z", "name": "Mandarin Chinese"},
         ]
 
-    def get_default_voice(self):
+    def get_default_voice(self) -> str:
         return "af_heart"
