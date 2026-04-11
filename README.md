@@ -30,13 +30,13 @@ can be used by implementing a custom backend.
 ## Architecture
 
 ```
-┌───────────────┐         ┌────────────────────┐
-│   Open edX    │         │    TTS Backend     │
-│   LMS / CMS   │         │   (configurable)   │
-│               │         │                    │
-│   TTS XBlock  │────────▶│  e.g. Kokoro-82M   │
-│               │   OGG   │  via kokoro-fastapi │
-└───────────────┘         └────────────────────┘
+┌───────────────┐         ┌─────────────────────┐
+│   Open edX    │         │    TTS Backend      │
+│   LMS / CMS   │         │   (configurable)    │
+│               │         │                     │
+│   TTS XBlock  │────────▶│  e.g. Kokoro-82M    │
+│               │   OGG   │ via kokoro-fastapi  │
+└───────────────┘         └─────────────────────┘
         │
    get_backend()
 ```
