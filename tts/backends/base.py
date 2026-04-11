@@ -1,5 +1,7 @@
 """Abstract base class for TTS backends."""
 
+from __future__ import annotations
+
 from abc import ABC, abstractmethod
 
 
